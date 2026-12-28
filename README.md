@@ -1,18 +1,24 @@
 # EnglishDesk
 
-EnglishDesk is a free, local-first desktop assistant that helps you practice and improve your English during your daily software work. The MVP focuses on a simple desktop correction workflow: capture text, review a correction, and learn from your mistakes.
+EnglishDesk is a free, local-first desktop assistant that helps you practice and improve your English during your daily software work. The MVP centers on a text-correction loop: capture English text, review a correction with Portuguese explanations and a natural alternative, and learn from your mistakes.
 
-## Project status
+## Technology stack
 
-This repository currently implements **EDK-001 — Initialize Tauri desktop application** (Milestone 1: Foundation).
-
-- Desktop shell: Tauri 2 (Rust)
-- Frontend: React + TypeScript + Vite
-- Target environment: Ubuntu 26.04 (GNOME/Wayland), local-first, no paid API required
+| Layer                | Technology                                          |
+| -------------------- | --------------------------------------------------- |
+| Desktop shell        | Tauri 2 + Rust                                      |
+| Frontend             | React 19 + TypeScript                               |
+| Bundler / dev server | Vite                                                |
+| Styling              | Plain CSS (`src/App.css`)                           |
+| Formatting / linting | Prettier + ESLint                                   |
+| Testing              | Vitest + React Testing Library + user-event + jsdom |
+| Package manager      | npm (`package-lock.json`)                           |
 
 ## Prerequisites
 
 ### 1) System packages (Ubuntu / Debian)
+
+Tauri needs WebKitGTK and native build tools on Linux:
 
 ```bash
 sudo apt update
@@ -26,6 +32,7 @@ sudo apt install -y \
 ```bash
 curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
 source "$HOME/.cargo/env"
+rustup component add rustfmt clippy
 rustc -V
 cargo -V
 ```
@@ -40,55 +47,59 @@ node -v
 npm -v
 ```
 
-## Setup
+## Installation
 
 ```bash
 npm install
 ```
 
-## Run locally (development)
+## Development commands
 
 ```bash
-npm run tauri dev
+npm run tauri dev    # start Vite dev server and open the EnglishDesk desktop window
+npm run dev          # start Vite dev server only (browser preview)
+npm run tauri build  # build the production desktop bundle (src-tauri/target/release/bundle/)
 ```
 
-This starts the Vite dev server and opens the EnglishDesk desktop window.
-
-## Build (production)
-
-```bash
-npm run tauri build
-```
-
-The production bundle is generated under `src-tauri/target/release/bundle/`.
-
-## Validation commands
+## Testing and quality commands
 
 ```bash
 npm run typecheck      # TypeScript type check (tsc --noEmit)
 npm run lint           # ESLint
-npm run test           # Vitest (unit tests)
+npm run test           # Vitest (unit and component tests)
 npm run format:check   # Prettier check
+npm run format         # Prettier write
 npm run build          # Frontend production build (tsc + vite build)
+
+# Rust / Tauri (from src-tauri/):
+cargo test             # Rust unit tests
+cargo fmt --check      # Rust formatting
+cargo clippy --all-targets  # Rust lints
 ```
+
+CI runs the frontend and Rust checks on pushes and pull requests to `main` (`.github/workflows/ci.yml`).
 
 ## Project structure
 
 ```text
 .
-├── src/                    # React + TypeScript frontend (UI)
-│   ├── App.tsx             # Main screen
-│   ├── App.css             # App styles
-│   ├── main.tsx            # React entry point
-│   └── test/setup.ts       # Test setup (jest-dom)
-├── src-tauri/              # Tauri native shell (Rust)
-│   ├── src/lib.rs          # Tauri app bootstrap
-│   ├── src/main.rs         # Desktop entry point
-│   ├── tauri.conf.json     # Window/app identity and build config
-│   └── Cargo.toml          # Rust dependencies
-├── index.html              # Web entry HTML
-├── package.json            # Scripts and JS dependencies
-└── vite.config.ts          # Vite + Vitest configuration
+├── src/                         # React + TypeScript frontend (UI)
+│   ├── domain/                  # Types, contracts and pure validation
+│   ├── services/                # Provider implementations and adapters
+│   ├── test/setup.ts            # Test setup (jest-dom)
+│   ├── App.tsx / App.css        # Main screen and styles
+│   └── main.tsx                 # React entry point
+├── src-tauri/                   # Tauri native shell (Rust)
+│   ├── src/lib.rs               # Tauri app bootstrap (run)
+│   ├── src/main.rs              # Desktop entry point
+│   ├── capabilities/            # Tauri permission capabilities
+│   ├── tauri.conf.json          # Window/app identity and build config
+│   └── Cargo.toml               # Rust dependencies
+├── .github/workflows/ci.yml     # CI checks
+├── AGENTS.md                    # Instructions for AI coding agents
+├── index.html                   # Web entry HTML
+├── package.json                 # Scripts and JS dependencies
+└── vite.config.ts               # Vite + Vitest configuration
 ```
 
 ## Privacy and security notes
